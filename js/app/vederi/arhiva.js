@@ -6,14 +6,18 @@ import { h } from '../ui.js';
 export async function vedereArhiva() {
   const grupe = await date.arhiva();
   const ro = (g) => g.loc === 'România';
-  const raionale = grupe.filter((g) => !ro(g) && !String(g.etapa).startsWith('republican'));
-  const republicane = grupe.filter((g) => !ro(g) && String(g.etapa).startsWith('republican'));
+  const cses = (g) => g.loc === 'CSES';
+  const md = (g) => !ro(g) && !cses(g);
+  const raionale = grupe.filter((g) => md(g) && !String(g.etapa).startsWith('republican'));
+  const republicane = grupe.filter((g) => md(g) && String(g.etapa).startsWith('republican'));
   const romania = grupe.filter(ro);
+  const antrenament = grupe.filter(cses);
 
   const sectiune = (titlu, descriere, lista) => h('section', { class: 'arhiva-sectiune' },
     h('h2', {}, titlu), h('p', { class: 'mic' }, descriere),
     ...lista.map((g) => h('div', { class: 'arhiva-an' },
-      h('h3', {}, `${g.an}`, h('span', { class: 'mic' }, ` · ${ro(g) ? `${String(g.etapa).replace(/\s*\(România\)/, '')}, ` : ''}${numeClasa(g.clasa)}`)),
+      cses(g) ? h('h3', {}, g.etapa)
+        : h('h3', {}, `${g.an}`, h('span', { class: 'mic' }, ` · ${ro(g) ? `${String(g.etapa).replace(/\s*\(România\)/, '')}, ` : ''}${numeClasa(g.clasa)}`)),
       h('ul', { class: 'lista-ex' }, ...g.probleme.map((p) => {
         const s = stocare.problema(p.id);
         return h('li', { class: `ex ${date.rezolvata(p.id) ? 'ex-gata' : ''}` },
@@ -30,6 +34,7 @@ export async function vedereArhiva() {
     h('p', { class: 'mic' }, 'La unele probleme am micșorat limitele, ca testele să ruleze în browser. Fiecare problemă spune ce s-a schimbat, la „Ce am adaptat”.'),
     raionale.length ? sectiune('Etapa raională / municipală', 'Din 2022, toate raioanele par să fi primit același test. Așa arată proba la care mergi.', raionale) : null,
     republicane.length ? sectiune('Etapa republicană', 'Probleme mai grele, de la etapa națională. Bune pentru după ce te simți sigur pe cele raionale.', republicane) : null,
+    antrenament.length ? sectiune('Antrenament, după idei din CSES', 'Probleme scrise de noi după ideile din CSES Problem Set (cses.fi), o colecție cunoscută de probleme de algoritmică. Bune ca exercițiu în plus pe câte o idee: sortare, căutare, programare dinamică, grafuri.', antrenament) : null,
     romania.length ? sectiune('România: OJI și ONI, clasele 7–8', 'Olimpiada județeană (OJI) și cea națională (ONI) din România, pentru antrenament în plus. ONI e mai grea decât OJI.', romania) : null);
   return { titlu: 'Arhivă', el };
 }
