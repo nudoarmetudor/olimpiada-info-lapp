@@ -8,6 +8,7 @@ import { vedereArhiva } from './vederi/arhiva.js';
 import { vedereCiorna } from './vederi/ciorna.js';
 import { vedereProgres } from './vederi/progres.js';
 import { vedereDespre } from './vederi/despre.js';
+import { vedereSimulari, vedereSimulare } from './vederi/simulare.js';
 
 const TITLU = 'Pascal pas cu pas';
 
@@ -19,6 +20,8 @@ const rute = [
   [/^\/ciorna$/, () => vedereCiorna()],
   [/^\/progres$/, () => vedereProgres()],
   [/^\/despre$/, () => vedereDespre()],
+  [/^\/simulare$/, () => vedereSimulari()],
+  [/^\/simulare\/([\w-]+)$/, (m) => vedereSimulare(m[1])],
 ];
 
 const main = document.getElementById('continut');
