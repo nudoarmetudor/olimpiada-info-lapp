@@ -1138,8 +1138,36 @@ class Compiler {
         return { t: s.t, f: () => v, c: true };
       }
     }
+    if (n.k === 'index' || n.k === 'field') {
+      let root = n; while (root.k !== 'name') root = root.obj;
+      const rs = ctx.scope.lookup(root.name);
+      if (rs && (rs.kind === 'const' || rs.kind === 'routine') || root.args) return this.rvalueSel(n, ctx);
+    }
     const lv = this.lvalue(n, ctx);
     return { t: lv.t, f: lv.get, lv };
+  }
+  // index/câmp aplicat unei valori care nu e variabilă (constantă, rezultat de funcție): doar citire
+  rvalueSel(n, ctx) {
+    const tok = n.tok;
+    const o = this.expr(n.obj, ctx);
+    const ot = baseOf(o.t);
+    const of = o.f;
+    if (n.k === 'field') {
+      if (ot.k !== 'rec') throw new PErr(tok.line, tok.col, `„.${n.name}” se poate folosi doar la un record.`);
+      const fd = ot.fields.find((x) => x.name === n.name);
+      if (!fd) throw new PErr(tok.line, tok.col, `Recordul nu are câmpul „${n.name}”.`);
+      const nm = n.name;
+      return { t: fd.t, f: (fr) => of(fr)[nm] };
+    }
+    const ie = this.expr(n.idx, ctx);
+    if (ot.k === 'str' || ot.k === 'char') {
+      if (!isInt(ie.t)) throw new PErr(tok.line, tok.col, 'Indicele unui șir trebuie să fie un număr întreg.');
+      const ig = ie.f;
+      return { t: T.char, f: (fr) => { const str = of(fr); const i = num(ig(fr)); if (i < 1 || i > str.length) throw new RunErr(`indicele ${i} e în afara șirului (lungime ${str.length})`, 201); return str[i - 1]; }, c: o.c && ie.c };
+    }
+    if (ot.k !== 'arr' && ot.k !== 'openarr') throw new PErr(tok.line, tok.col, 'Se folosesc paranteze pătrate doar la tablouri și șiruri.');
+    const ix = this.indexer(ot, ie, tok);
+    return { t: ot.el, f: (fr) => { const a = of(fr); return a[ix(fr, a)]; } };
   }
   hintUnit(name) {
     const mathF = ['power', 'max', 'min', 'floor', 'ceil', 'log10', 'log2', 'logn', 'tan', 'arcsin', 'arccos', 'sign', 'intpower'];

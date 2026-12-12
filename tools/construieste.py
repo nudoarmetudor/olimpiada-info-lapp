@@ -32,9 +32,8 @@ RADACINA = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__
 DATE = os.path.join(RADACINA, "date")
 FPC = shutil.which("fpc") or "/usr/bin/fpc"
 
-# Ordinea etapelor din sprint.
-ETAPE = ["intrare-iesire", "variabile", "aritmetica", "functii-matematice", "for",
-         "if", "fisiere", "if-else", "while", "boolean"]
+# Etapele: câte o lecție în lectii/<cheie>.json, ordonate după câmpul "nr".
+ETAPE = []
 
 CAMPURI_PUBLICE = ["id", "etapa", "titlu", "enunt", "intrare", "iesire", "restrictii",
                    "exemple", "fisiere"]
@@ -206,12 +205,15 @@ def main():
 
     # Lecțiile
     lectii = {}
-    for cheie in ETAPE:
-        cale = os.path.join(a.privat, "lectii", cheie + ".json")
-        if not os.path.exists(cale):
-            eroare(f"lipsește lecția {cale}")
+    for cale in sorted(glob.glob(os.path.join(a.privat, "lectii", "*.json"))):
+        cheie = os.path.splitext(os.path.basename(cale))[0]
         with open(cale, encoding="utf-8") as f:
             lectii[cheie] = json.load(f)
+        if lectii[cheie].get("etapa", cheie) != cheie:
+            eroare(f"{cale}: câmpul etapa nu se potrivește cu numele fișierului")
+    if not lectii:
+        eroare("nu am găsit lecții în lectii/")
+    ETAPE[:] = sorted(lectii, key=lambda k: lectii[k]["nr"])
 
     # Sprintul
     sprint = []
