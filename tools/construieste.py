@@ -184,8 +184,9 @@ def grupa_arhiva(p):
     s = p.get("sursa") or {}
     etapa = s.get("etapa", "")
     republicana = etapa.startswith("republican")
+    romania = s.get("loc") == "România"
     m = re.match(r"\d+", clasa_scurta(s.get("clasa", "")))
-    return (1 if republicana else 0, -int(s.get("an", 0)), int(m.group(0)) if m else 99, etapa)
+    return (2 if romania else 1 if republicana else 0, -int(s.get("an", 0)), etapa, int(m.group(0)) if m else 99)
 
 
 def clasa_scurta(clasa):

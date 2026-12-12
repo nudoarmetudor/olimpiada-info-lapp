@@ -709,7 +709,8 @@ class Scope {
   constructor(parent, level) { this.parent = parent; this.level = level; this.syms = new Map(); this.nvars = 0; this.inits = []; }
   lookup(name) { for (let s = this; s; s = s.parent) { const v = s.syms.get(name); if (v) return v; } return null; }
   add(name, sym, tok) {
-    if (this.syms.has(name)) throw new PErr(tok.line, tok.col, this.syms.get(name).kind === 'progname' ? `Numele „${name}” e deja numele programului (din linia program). Alege alt nume.` : `Numele „${name}” e declarat de două ori.`);
+    // Numele din unitatea system (integer, comp, maxint...) pot fi redeclarate, ca în fpc.
+    if (this.syms.has(name) && !this.syms.get(name).sys) throw new PErr(tok.line, tok.col, this.syms.get(name).kind === 'progname' ? `Numele „${name}” e deja numele programului (din linia program). Alege alt nume.` : `Numele „${name}” e declarat de două ori.`);
     this.syms.set(name, sym);
   }
 }
@@ -749,6 +750,7 @@ class Compiler {
     g.syms.set('pi', { kind: 'const', t: T.real, v: Math.PI, fn: true });
     g.syms.set('input', { kind: 'var', t: T.text, level: 0, idx: g.nvars++, std: 'input' });
     g.syms.set('output', { kind: 'var', t: T.text, level: 0, idx: g.nvars++, std: 'output' });
+    for (const v of g.syms.values()) v.sys = true;
     this.routines = [];
   }
 
