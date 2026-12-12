@@ -349,6 +349,11 @@ function confirmaInlocuire() {
 
 function sursaArhiva(P) {
   const s = P.sursa;
+  if (s.loc === 'CSES') {
+    return h('div', { class: 'sursa' }, h('strong', {}, `Antrenament: ${s.etapa}`), ' · după ideea problemei ',
+      s.url ? h('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer' }, `«${s.nume_original || 'CSES'}»`) : `«${s.nume_original || ''}»`, ' din CSES Problem Set',
+      P.nota ? h('details', {}, h('summary', {}, 'Ce am adaptat'), h('div', { class: 'text', html: markdown(P.nota) })) : null);
+  }
   const parti = [h('strong', {}, `${s.an}, etapa ${s.etapa}, ${/^\d+$/.test(String(s.clasa)) ? `clasa a ${s.clasa}-a` : `clasele ${String(s.clasa || '').replace('-', '–')}`}`)];
   if (s.url) parti.push(' · ', h('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer' }, 'enunțul original'));
   const el = h('div', { class: 'sursa' }, ...parti);

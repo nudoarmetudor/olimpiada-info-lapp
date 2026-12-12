@@ -185,8 +185,13 @@ def grupa_arhiva(p):
     etapa = s.get("etapa", "")
     republicana = etapa.startswith("republican")
     romania = s.get("loc") == "România"
+    if s.get("loc") == "CSES":
+        return (3, CATEGORII_CSES.index(etapa) if etapa in CATEGORII_CSES else 99, "", 0)
     m = re.match(r"\d+", clasa_scurta(s.get("clasa", "")))
     return (2 if romania else 1 if republicana else 0, -int(s.get("an", 0)), etapa, int(m.group(0)) if m else 99)
+
+
+CATEGORII_CSES = ["Probleme introductive", "Sortare și căutare", "Programare dinamică", "Grafuri", "Matematică"]
 
 
 def clasa_scurta(clasa):
@@ -264,14 +269,16 @@ def main():
     # Legăturile arhivă → lecții și exerciții din sprint (câmpul de_ce rămâne privat)
     legaturi = {}
     cale_leg = os.path.join(a.privat, "legaturi.json")
+    surse_leg = {pid: p["legaturi"] for pid, p in baza.items() if isinstance(p.get("legaturi"), dict)}
     if os.path.exists(cale_leg):
         with open(cale_leg, encoding="utf-8") as fh:
-            for pid, L in json.load(fh).items():
-                if pid not in baza:
-                    continue
-                lec = [k for k in L.get("lectii", []) if k in lectii]
-                ex = [e for e in L.get("exercitii", []) if e in baza and not e.startswith("a-")]
-                legaturi[pid] = {"lectii": lec, "exercitii": ex}
+            surse_leg.update(json.load(fh))
+    for pid, L in surse_leg.items():
+        if pid not in baza:
+            continue
+        lec = [k for k in L.get("lectii", []) if k in lectii]
+        ex = [e for e in L.get("exercitii", []) if e in baza and not e.startswith("a-")]
+        legaturi[pid] = {"lectii": lec, "exercitii": ex}
 
     ids = [p["id"] for p in sprint] + [p["id"] for p in arhiva] + [n["id"] for n in noduri]
     if len(ids) != len(set(ids)):
