@@ -5,13 +5,15 @@ import { h } from '../ui.js';
 
 export async function vedereArhiva() {
   const grupe = await date.arhiva();
-  const raionale = grupe.filter((g) => !String(g.etapa).startsWith('republican'));
-  const republicane = grupe.filter((g) => String(g.etapa).startsWith('republican'));
+  const ro = (g) => g.loc === 'România';
+  const raionale = grupe.filter((g) => !ro(g) && !String(g.etapa).startsWith('republican'));
+  const republicane = grupe.filter((g) => !ro(g) && String(g.etapa).startsWith('republican'));
+  const romania = grupe.filter(ro);
 
   const sectiune = (titlu, descriere, lista) => h('section', { class: 'arhiva-sectiune' },
     h('h2', {}, titlu), h('p', { class: 'mic' }, descriere),
     ...lista.map((g) => h('div', { class: 'arhiva-an' },
-      h('h3', {}, `${g.an}`, h('span', { class: 'mic' }, ` · ${numeClasa(g.clasa)}`)),
+      h('h3', {}, `${g.an}`, h('span', { class: 'mic' }, ` · ${ro(g) ? `${String(g.etapa).replace(/\s*\(România\)/, '')}, ` : ''}${numeClasa(g.clasa)}`)),
       h('ul', { class: 'lista-ex' }, ...g.probleme.map((p) => {
         const s = stocare.problema(p.id);
         return h('li', { class: `ex ${date.rezolvata(p.id) ? 'ex-gata' : ''}` },
@@ -24,10 +26,11 @@ export async function vedereArhiva() {
   const el = h('div', { class: 'arhiva' },
     h('nav', { class: 'firimituri', 'aria-label': 'Unde ești' }, h('a', { href: '#/' }, 'Acasă'), ' / Arhivă'),
     h('h1', {}, 'Arhiva olimpiadelor'),
-    h('p', {}, 'Probleme date la olimpiada de informatică din Republica Moldova, cu enunțul original. Le poți deschide oricând, în orice ordine. Punctajul se păstrează la fel ca la exerciții.'),
+    h('p', {}, 'Probleme date la olimpiada de informatică din Republica Moldova și, mai jos, din România, cu enunțul original. Le poți deschide oricând, în orice ordine. Punctajul se păstrează la fel ca la exerciții.'),
     h('p', { class: 'mic' }, 'La unele probleme am micșorat limitele, ca testele să ruleze în browser. Fiecare problemă spune ce s-a schimbat, la „Ce am adaptat”.'),
     raionale.length ? sectiune('Etapa raională / municipală', 'Din 2022, toate raioanele par să fi primit același test. Așa arată proba la care mergi.', raionale) : null,
-    republicane.length ? sectiune('Etapa republicană', 'Probleme mai grele, de la etapa națională. Bune pentru după ce te simți sigur pe cele raionale.', republicane) : null);
+    republicane.length ? sectiune('Etapa republicană', 'Probleme mai grele, de la etapa națională. Bune pentru după ce te simți sigur pe cele raionale.', republicane) : null,
+    romania.length ? sectiune('România: OJI și ONI, clasele 7–8', 'Olimpiada județeană (OJI) și cea națională (ONI) din România, pentru antrenament în plus. ONI e mai grea decât OJI.', romania) : null);
   return { titlu: 'Arhivă', el };
 }
 
