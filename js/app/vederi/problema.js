@@ -7,17 +7,24 @@ import { ruleaza, evalueaza, opresteTot, decripteaza, intrareTest, iesireDin, no
 import { h, pre, caseta, textEroareCompilare, textEroareRulare, formatData } from '../ui.js';
 
 const MAX_ISTORIC = 50;
+const MAX_COD = 4000; // codul fiecărei trimiteri, pentru pagina „Analiză”
+const CODURI_PASTRATE = 15;
 
 export async function vedereProblema(id) {
-  const [etape, P] = await Promise.all([date.etape(), date.problema(id)]);
-  const arhiva = date.eArhiva(id);
-  const etapa = etape.find((e) => e.key === P.etapa);
+  const [etape, P, arbori, legaturi] = await Promise.all([date.etape(), date.problema(id), date.arbori(), date.legaturi()]);
+  const nod = date.eNod(id);
+  const tinta = nod ? await date.problema(P.arbore) : null; // pentru un nod din „Drum pe pași”
+  const idBaza = nod ? P.arbore : id;
+  const arhiva = date.eArhiva(idBaza);
+  const etapa = etape.find((e) => e.key === (nod ? tinta.etapa : P.etapa));
   const ordine = date.ordine(etape);
   const poz = ordine.findIndex((p) => p.id === id);
-  const deblocare = date.stareDeblocare(id, etape);
+  const arbore = arbori[id] || [];
+  const deblocare = nod ? deblocareNod(P, etape) : date.stareDeblocare(id, etape);
 
   const firimituri = h('nav', { class: 'firimituri', 'aria-label': 'Unde ești' }, h('a', { href: '#/' }, 'Acasă'), ' / ',
-    arhiva ? h('a', { href: '#/arhiva' }, 'Arhivă') : h('a', { href: `#/etapa/${P.etapa}` }, `Etapa ${etapa?.nr ?? ''}: ${etapa?.titlu ?? ''}`));
+    arhiva ? h('a', { href: '#/arhiva' }, 'Arhivă') : h('a', { href: `#/etapa/${etapa?.key ?? ''}` }, `Etapa ${etapa?.nr ?? ''}: ${etapa?.titlu ?? ''}`),
+    nod ? [' / ', h('a', { href: `#/problema/${P.arbore}` }, tinta.titlu), ' / Drum pe pași'] : null);
 
   if (!deblocare.deschis) {
     return {
@@ -64,8 +71,14 @@ export async function vedereProblema(id) {
     const text = await fil.text();
     if (editor.valoare.trim() && !confirmaInlocuire()) { fisierPas.value = ''; return; }
     editor.valoare = text.replace(/\r\n?/g, '\n');
+    stocare.noteaza('fisier', { p: id, n: text.length });
     fisierPas.value = '';
     rezultat.replaceChildren(caseta('info', `Am încărcat ${fil.name}.`));
+  });
+
+  gazdaEditor.addEventListener('paste', (e) => {
+    const n = e.clipboardData?.getData('text')?.length || 0;
+    if (n >= 40) stocare.noteaza('lipire', { p: id, n });
   });
 
   const rezultat = h('div', { class: 'rezultat', 'aria-live': 'polite' });
@@ -73,6 +86,7 @@ export async function vedereProblema(id) {
   const btnTrimite = h('button', { class: 'buton buton-principal', type: 'button', onclick: () => trimite() }, 'Trimite');
   const istoric = h('section', { class: 'istoric', 'aria-labelledby': `ist-${id}` });
   const solutie = h('div', { class: 'solutie' });
+  const drum = h('div', { class: 'drum-zona' });
   const urmator = h('div', { class: 'urmator' });
 
   function ocupat(da) {
@@ -100,7 +114,8 @@ export async function vedereProblema(id) {
       const r = await ruleaza(c, P.exemple.map((ex) => intrareTest(P, ex.in)));
       if (r.oprit) return;
       if (r.compileError) {
-        rezultat.replaceChildren(caseta('eroare', textEroareCompilare(r.compileError)));
+        stocare.noteaza('exemple', { p: id, ce: eroareScurta(r.compileError) });
+        rezultat.replaceChildren(caseta('eroare', textEroareCompilare(r.compileError, c)));
         editor.marcheaza(r.compileError.line);
         return;
       }
@@ -126,6 +141,7 @@ export async function vedereProblema(id) {
         }
         parti.push(bloc);
       });
+      stocare.noteaza('exemple', { p: id, ok: toateBune });
       rezultat.replaceChildren(
         toateBune ? caseta('bine', 'Toate exemplele ies bine. Acum apasă „Trimite”, ca programul să fie verificat pe toate cele 100 de teste.') : caseta('atentie', 'Unele exemple nu ies. Compară rândurile de mai jos.'),
         ...parti);
@@ -148,10 +164,14 @@ export async function vedereProblema(id) {
       const r = await evalueaza(P, c, (n, tot) => { bara.value = n; eticheta.textContent = `Testul ${n} din ${tot}`; });
       if (r.oprit) { rezultat.replaceChildren(caseta('info', 'Ai oprit verificarea. Nu s-a punctat nimic.')); return; }
       const st = stocare.problema(id);
-      const trimiteri = [{ t: Date.now(), scor: r.compileError ? 0 : r.scor, ...(r.compileError ? { compilare: true } : {}) }, ...(st.trimiteri || [])].slice(0, MAX_ISTORIC);
+      const noua = { t: Date.now(), scor: r.compileError ? 0 : r.scor, cod: c.slice(0, MAX_COD) };
+      if (r.compileError) { noua.compilare = true; noua.err = eroareScurta(r.compileError); }
+      else { if (r.timp) noua.timp = r.timp; if (r.erori) noua.erori = r.erori; }
+      const trimiteri = [noua, ...(st.trimiteri || [])].slice(0, MAX_ISTORIC);
+      trimiteri.forEach((x, i) => { if (i >= CODURI_PASTRATE) delete x.cod; });
       if (r.compileError) {
         stocare.seteazaProblema(id, { trimiteri });
-        rezultat.replaceChildren(caseta('eroare', textEroareCompilare(r.compileError)));
+        rezultat.replaceChildren(caseta('eroare', textEroareCompilare(r.compileError, c)));
         editor.marcheaza(r.compileError.line);
         randeazaIstoric();
         return;
@@ -169,6 +189,7 @@ export async function vedereProblema(id) {
       randeazaIstoric();
       if (r.cheie) randeazaSolutie();
       randeazaUrmator(!eraRezolvata && date.rezolvata(id));
+      randeazaDrum();
     } catch (e) {
       rezultat.replaceChildren(caseta('eroare', String(e.message || e)));
     } finally {
@@ -196,6 +217,7 @@ export async function vedereProblema(id) {
     det.addEventListener('toggle', async () => {
       if (!det.open || deschisa) return;
       deschisa = true;
+      stocare.noteaza('solutie', { p: id });
       try {
         const text = await decripteaza(P.solutie_cifrata, st.cheie);
         corp.replaceChildren(h('p', { class: 'mic' }, 'Așa a rezolvat-o autorul. Compară cu programul tău: nu există o singură soluție bună.'),
@@ -208,8 +230,68 @@ export async function vedereProblema(id) {
     solutie.replaceChildren(det);
   }
 
+  /** „Drum pe pași”: apare când se blochează (sau dacă a început deja drumul). */
+  function randeazaDrum() {
+    drum.replaceChildren();
+    if (nod) return;
+    const leg = legaturi[id];
+    const inceput = arbore.some((n) => (stocare.problema(n.id).trimiteri || []).length);
+    if (!date.blocat(id) && !inceput) return;
+    if (!arbore.length && !leg) return;
+    const cutie = h('section', { class: 'drum', 'aria-labelledby': `drum-${id}` }, h('h2', { id: `drum-${id}` }, 'Drum pe pași'));
+    if (arbore.length) {
+      cutie.append(h('p', {}, date.rezolvata(id)
+        ? 'Problemele mai mici care duc la aceasta. Le poți rezolva oricând.'
+        : 'Problema asta se poate sparge în probleme mai mici. Rezolvă-le de sus în jos: fiecare se deschide după ce le rezolvi pe cele de care depinde. Apoi întoarce-te aici.'));
+      const ul = h('ol', { class: 'lista-ex drum-lista' });
+      for (const n of arbore) {
+        const s = stocare.problema(n.id);
+        const deschis = (n.depinde || []).every(date.rezolvata);
+        ul.append(h('li', { class: `ex ${deschis ? '' : 'ex-inchis'} ${date.rezolvata(n.id) ? 'ex-gata' : ''}` },
+          deschis
+            ? h('a', { href: `#/problema/${n.id}` }, h('span', { class: 'ex-titlu' }, n.titlu), n.fisiere ? h('span', { class: 'insigna' }, 'fișiere') : null,
+              h('span', { class: 'ex-scor' }, s.scor == null ? 'nou' : `${s.scor}/100`))
+            : h('span', { class: 'ex-blocat' }, h('span', { class: 'ex-titlu' }, n.titlu), h('span', { class: 'ex-scor' }, 'după cele de mai sus'))));
+      }
+      cutie.append(ul);
+    }
+    if (leg && (leg.lectii.length || leg.exercitii.length)) {
+      stocare.recomanda(leg.exercitii, id);
+      const titluEtapa = (k) => etape.find((e) => e.key === k);
+      const titluEx = (eid) => ordine.find((o) => o.id === eid);
+      cutie.append(h('h3', {}, 'Din parcurs, pentru ideile de aici'),
+        h('p', { class: 'mic' }, 'Lecțiile și exercițiile de mai jos exersează ce cere problema. Un exercițiu se deschide după ce termini lecția etapei lui.'),
+        h('ul', { class: 'drum-parcurs' },
+          ...leg.lectii.map((k) => { const e = titluEtapa(k); return e ? h('li', {}, h('a', { href: `#/etapa/${k}` }, `Lecția ${e.nr}: ${e.titlu}`), stocare.lectie(k).gata ? ' ✓' : '') : null; }),
+          ...leg.exercitii.map((eid) => {
+            const o = titluEx(eid);
+            if (!o) return null;
+            const d = date.stareDeblocare(eid, etape);
+            return h('li', {}, d.deschis ? h('a', { href: `#/problema/${eid}` }, `Exercițiul „${o.titlu}”`) : `Exercițiul „${o.titlu}” (după lecția ${o.nrEtapa})`,
+              date.rezolvata(eid) ? ' ✓' : '');
+          })));
+    }
+    stocare.noteaza('drum', { p: id });
+    drum.append(cutie);
+  }
+
   function randeazaUrmator(acum) {
     urmator.replaceChildren();
+    if (nod) {
+      const lista = arbori[P.arbore] || [];
+      const urm = lista.find((n) => n.id !== id && !date.rezolvata(n.id) && (n.depinde || []).every(date.rezolvata));
+      if (date.rezolvata(id) || urm) {
+        urmator.append(urm
+          ? h('a', { class: `buton ${acum ? 'buton-principal' : 'buton-secundar'}`, href: `#/problema/${urm.id}` }, `Următorul pas: ${urm.titlu} →`)
+          : h('a', { class: `buton ${acum ? 'buton-principal' : 'buton-secundar'}`, href: `#/problema/${P.arbore}` }, `Înapoi la „${tinta.titlu}” →`));
+      }
+      return;
+    }
+    if (!arhiva && etapa && etapa.control && etapa.control !== id && !date.rezolvata(etapa.control) && date.saltDisponibil(etapa)) {
+      const ctrl = etapa.probleme.find((p) => p.id === etapa.control);
+      urmator.append(caseta('bine', 'Ai rezolvat trei exerciții la rând din prima sau a doua încercare. Poți sări la problema de control a etapei: dacă o rezolvi cu 100, treci direct la etapa următoare. ',
+        h('a', { href: `#/problema/${etapa.control}` }, `Sari la „${ctrl?.titlu ?? 'problema de control'}” →`)));
+    }
     if (arhiva) {
       urmator.append(h('p', {}, h('a', { href: '#/arhiva' }, '← Înapoi la arhivă')));
       return;
@@ -240,12 +322,25 @@ export async function vedereProblema(id) {
       h('div', { class: 'butoane' }, btnRuleaza, btnTrimite,
         h('label', { class: 'buton buton-secundar', for: `fis-${id}` }, 'Încarcă fișier .pas'), fisierPas),
       rezultat),
-    solutie, urmator, istoric);
+    drum, solutie, urmator, istoric);
 
+  randeazaDrum();
   randeazaIstoric();
   randeazaSolutie();
   randeazaUrmator(false);
   return { titlu: P.titlu, el };
+}
+
+function deblocareNod(P, etape) {
+  const t = date.stareDeblocare(P.arbore, etape);
+  if (!t.deschis) return t;
+  const lipsa = (P.depinde || []).filter((d) => !date.rezolvata(d));
+  if (lipsa.length) return { deschis: false, motiv: 'Se deschide după ce rezolvi pașii de dinainte din „Drum pe pași”.', link: `#/problema/${P.arbore}` };
+  return { deschis: true };
+}
+
+function eroareScurta(e) {
+  return { l: e.line || 0, c: e.col || 0, m: String(e.message || '') };
 }
 
 function confirmaInlocuire() {

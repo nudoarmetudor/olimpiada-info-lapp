@@ -37,7 +37,7 @@ export async function vedereCiorna() {
       h('div', { class: 'text', html: markdown(s.sarcina) }),
       h('div', { class: 'butoane' },
         s.legaturaSarcina ? h('a', { class: 'buton buton-secundar', href: s.legaturaSarcina }, '← Înapoi la lecție') : null,
-        h('button', { class: 'buton buton-secundar', type: 'button', onclick: () => { stocare.seteazaCiorna({ sarcina: '', sursaSarcina: '', legaturaSarcina: '' }, true); randeazaSarcina(); } }, 'Ascunde sarcina'))));
+        h('button', { class: 'buton buton-secundar', type: 'button', onclick: () => { stocare.seteazaCiorna({ sarcina: '', sursaSarcina: '', legaturaSarcina: '', sarcinaLectie: null }, true); randeazaSarcina(); } }, 'Ascunde sarcina'))));
   }
   randeazaSarcina();
 
@@ -79,7 +79,20 @@ export async function vedereCiorna() {
       editor.marcheaza(0);
       iesire.replaceChildren(h('p', { class: 'mic' }, 'Rulează...'));
       try {
-        afiseazaRulare(iesire, await ruleazaSimplu(editor.valoare, intrare.value), editor);
+        const rez = await ruleazaSimplu(editor.valoare, intrare.value);
+        afiseazaRulare(iesire, rez, editor);
+        if (!rez.oprit) {
+          const s = stocare.ciorna();
+          const leg = s.sarcina && s.sarcinaLectie ? s.sarcinaLectie : null;
+          stocare.noteaza('ciorna', { ok: !rez.compileError, ...(rez.compileError ? { ce: rez.compileError.message } : {}), ...(leg ? { l: leg.l, pas: leg.pas } : {}) });
+          if (leg && !rez.compileError) {
+            const L = stocare.lectie(leg.l);
+            if (!L.incercate?.[leg.pas]) {
+              stocare.seteazaLectie(leg.l, { incercate: { ...(L.incercate || {}), [leg.pas]: true } });
+              iesire.append(caseta('bine', 'Programul tău a rulat. ', h('a', { href: s.legaturaSarcina || '#/' }, 'Înapoi la lecție'), ', unde poți merge mai departe.'));
+            }
+          }
+        }
       } catch (e) {
         iesire.replaceChildren(caseta('eroare', String(e.message || e)));
       }

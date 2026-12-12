@@ -41,3 +41,10 @@ Tudor Lapp, **nu pe GitHub**. Formatul lor e descris acolo, în `CONTRACT.md`.
 Codul: MIT (vezi `LICENSE`). Lecțiile, exercițiile și celelalte texte: CC BY 4.0, © Tudor Lapp.
 Enunțurile din arhivă aparțin autorilor lor (Ministerul Educației și Cercetării, ANCE), cu trimitere
 la documentul original pe pagina fiecărei probleme.
+
+## Ritm adaptiv și analiză (12 decembrie 2026)
+
+- `date/arbori.json` și problemele `t-<țintă>-<k>`: „Drum pe pași”, probleme mai mici care duc la o țintă. Apar când elevul se blochează (3 trimiteri compilate fără 100, același punctaj parțial de 3 ori sau 15 minute active).
+- `date/legaturi.json`: pentru fiecare problemă de olimpiadă, lecțiile și exercițiile din parcurs care o pregătesc.
+- Saltul: ultima problemă a fiecărei etape (câmpul `control` din `etape.json`) se deschide după 3 exerciții la rând rezolvate din prima sau a doua încercare; cu ea rezolvată, etapa e trecută.
+- Analiza (`#/analiza`): jurnalul de evenimente, timpul activ și codul trimiterilor stau doar în browser (`js/app/activitate.js`, `stocare.js`) și ajung în fișierul exportat.

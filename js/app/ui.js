@@ -24,9 +24,15 @@ export function pre(text, cls = 'iesire') {
 }
 
 /** Textul unei erori de compilare. */
-export function textEroareCompilare(e) {
+export function textEroareCompilare(e, sursa) {
   const unde = e.line ? `rândul ${e.line}${e.col ? `, coloana ${e.col}` : ''}` : '';
-  return `Programul nu se compilează${unde ? ` (${unde})` : ''}: ${e.message}`;
+  const text = `Programul nu se compilează${unde ? ` (${unde})` : ''}: ${e.message}`;
+  const rand = sursa && e.line ? sursa.split('\n')[e.line - 1] : undefined;
+  if (rand == null || !rand.trim()) return text;
+  // Rândul greșit, cu „^” sub locul unde s-a oprit compilatorul.
+  const col = Math.max(1, Math.min(e.col || 1, rand.length + 1));
+  const sub = rand.slice(0, col - 1).replace(/[^\t]/g, ' ') + '^';
+  return h('span', {}, text, h('pre', { class: 'eroare-loc', 'aria-label': `Rândul ${e.line}` }, `${e.line} | ${rand}\n${' '.repeat(String(e.line).length)} | ${sub}`));
 }
 
 /** Textul unei erori la rulare sau al unui timp depășit; null dacă rularea a mers. */
@@ -45,7 +51,7 @@ export function caseta(tip, ...continut) {
 export function afiseazaRulare(gazda, rez, editor) {
   gazda.innerHTML = '';
   if (rez.compileError) {
-    gazda.append(caseta('eroare', textEroareCompilare(rez.compileError)));
+    gazda.append(caseta('eroare', textEroareCompilare(rez.compileError, editor?.valoare)));
     editor?.marcheaza(rez.compileError.line);
     return;
   }
