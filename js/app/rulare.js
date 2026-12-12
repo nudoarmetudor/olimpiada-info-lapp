@@ -170,7 +170,10 @@ export async function evalueaza(problema, source, laProgres) {
     const tot = iesiri.map((o) => o + '\u0000').join('');
     cheie = b64(await crypto.subtle.digest('SHA-256', utf8.encode(tot)));
   }
-  return { scor, cheie };
+  // Pentru analiză (nu se arată elevului): câte teste au depășit timpul, câte s-au oprit cu eroare.
+  const timp = r.results.filter((x) => x?.status === 'timp').length;
+  const erori = r.results.filter((x) => x?.status === 'eroare').length;
+  return { scor, cheie, timp, erori };
 }
 
 /** Decriptează soluția de referință (AES-256-GCM) cu cheia refăcută din ieșiri. */

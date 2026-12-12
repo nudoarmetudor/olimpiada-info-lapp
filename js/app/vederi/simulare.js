@@ -131,7 +131,7 @@ function arataInCurs(set, id, probleme, radacina) {
     const ruleazaEx = async () => {
       rezultat.replaceChildren(h('p', { class: 'mic' }, 'Rulează pe exemple...'));
       const r = await ruleaza(editor.valoare, P.exemple.map((ex) => intrareTest(P, ex.in)));
-      if (r.compileError) { rezultat.replaceChildren(caseta('eroare', textEroareCompilare(r.compileError))); editor.marcheaza(r.compileError.line); return; }
+      if (r.compileError) { rezultat.replaceChildren(caseta('eroare', textEroareCompilare(r.compileError, editor.valoare))); editor.marcheaza(r.compileError.line); return; }
       if (r.oprit) return;
       const blocuri = r.results.map((res, i) => {
         const err = textEroareRulare(res);

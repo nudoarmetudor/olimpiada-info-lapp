@@ -9,6 +9,8 @@ import { vedereCiorna } from './vederi/ciorna.js';
 import { vedereProgres } from './vederi/progres.js';
 import { vedereDespre } from './vederi/despre.js';
 import { vedereSimulari, vedereSimulare } from './vederi/simulare.js';
+import { vedereAnaliza } from './vederi/analiza.js';
+import { seteazaContext } from './activitate.js';
 
 const TITLU = 'Pascal pas cu pas';
 
@@ -22,6 +24,7 @@ const rute = [
   [/^\/despre$/, () => vedereDespre()],
   [/^\/simulare$/, () => vedereSimulari()],
   [/^\/simulare\/([\w-]+)$/, (m) => vedereSimulare(m[1])],
+  [/^\/analiza$/, () => vedereAnaliza()],
 ];
 
 const main = document.getElementById('continut');
@@ -31,6 +34,7 @@ async function randeaza() {
   opresteTot();
   const gen = ++generatie;
   const cale = decodeURIComponent(location.hash.replace(/^#/, '')) || '/';
+  seteazaContext(cale);
   let vedere = null;
   for (const [re, f] of rute) {
     const m = re.exec(cale);

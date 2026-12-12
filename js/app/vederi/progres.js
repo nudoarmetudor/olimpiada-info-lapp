@@ -69,6 +69,7 @@ export async function vedereProgres() {
       stat(String(arhivaRez), 'probleme din arhivă rezolvate'),
       stat(String(trimiteri), 'trimiteri în total')),
     tabel,
+    h('p', {}, h('a', { href: '#/analiza' }, 'Analiza progresului, pentru părinte sau profesor →')),
     h('h2', {}, 'Mută progresul pe alt dispozitiv'),
     h('p', {}, 'Progresul stă doar în acest browser, pe acest dispozitiv. Nu pleacă nicăieri. Ca să lucrezi și pe telefon, și pe calculator, salvează-l într-un fișier aici și încarcă fișierul acolo.'),
     h('div', { class: 'butoane' },

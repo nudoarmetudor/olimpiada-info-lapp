@@ -34,6 +34,7 @@ export async function vedereEtapa(cheie) {
         class: 'buton', type: 'button',
         onclick: async () => {
           buton.disabled = true;
+          stocare.noteaza('lectie-exemplu', { l: cheie, pas: i });
           iesire.replaceChildren(h('p', { class: 'mic' }, 'Rulează...'));
           try {
             afiseazaRulare(iesire, await ruleazaSimplu(p.cod, p.intrare || ''));
@@ -59,6 +60,7 @@ export async function vedereEtapa(cheie) {
         h('button', {
           class: 'buton buton-secundar', type: 'button',
           onclick: () => {
+            stocare.noteaza('incearca', { l: cheie, pas: i });
             const c = stocare.ciorna();
             stocare.seteazaCiorna({
               anterior: c.cod && c.cod.trim() ? c.cod : c.anterior,
@@ -67,16 +69,18 @@ export async function vedereEtapa(cheie) {
               sarcina: p.incearca,
               sursaSarcina: `Lecția ${etapa.nr}, pasul ${i + 1}: ${p.titlu}`,
               legaturaSarcina: `#/etapa/${cheie}`,
+              sarcinaLectie: { l: cheie, pas: i },
             }, true);
             location.hash = '#/ciorna';
           },
-        }, 'Deschide ciorna')));
+        }, 'Deschide ciorna'),
+        st.incercate?.[i] ? h('p', { class: 'mic incercat' }, '✓ Ai rulat programul tău în ciornă.') : null));
     }
 
     const urmator = h('div', { class: 'pas-urmator' });
     if (p.intrebare) card.append(intrebare(i, p.intrebare, urmator));
     card.append(urmator);
-    if (i === st.pas) puneButon(i, urmator, !p.intrebare || st.raspunsuri?.[i]);
+    if (i === st.pas) puneButon(i, urmator);
     return card;
   }
 
@@ -88,12 +92,13 @@ export async function vedereEtapa(cheie) {
       const b = h('button', {
         type: 'button', class: 'varianta',
         onclick: () => {
+          stocare.noteaza('raspuns', { l: cheie, pas: i, v: k, ok: k === q.corect });
           if (k === q.corect) {
             for (const x of grup.children) x.disabled = true;
             b.classList.add('corecta');
             raspuns.replaceChildren(caseta('bine', h('strong', {}, 'Corect. '), h('span', { html: inlineMd(q.explicatie) })));
             salveaza({ raspunsuri: { ...(st.raspunsuri || {}), [i]: true } });
-            if (i === st.pas) puneButon(i, urmator, true);
+            if (i === st.pas) puneButon(i, urmator);
           } else {
             b.classList.add('gresita');
             b.disabled = true;
@@ -109,18 +114,31 @@ export async function vedereEtapa(cheie) {
       h('p', { class: 'intrebare-text', html: inlineMd(q.text) }), grup, raspuns);
   }
 
-  function puneButon(i, gazda, activ) {
+  /** Ce mai lipsește ca să treacă de pasul i: întrebarea și programul de la „Încearcă tu”. */
+  function lipsuri(i) {
+    const p = pasi[i];
+    const l = [];
+    if (p.intrebare && !st.raspunsuri?.[i]) l.push('Răspunde întâi la întrebare.');
+    if (p.incearca && !st.incercate?.[i]) l.push('Scrie programul tău la „Încearcă tu”: apasă „Deschide ciorna” și rulează-l. Trebuie doar să se compileze și să ruleze.');
+    return l;
+  }
+
+  function puneButon(i, gazda) {
     gazda.replaceChildren();
     const ultimul = i === pasi.length - 1;
     if (st.gata && ultimul) return;
+    const lipsa = lipsuri(i);
+    const activ = !lipsa.length;
     const b = h('button', {
       class: 'buton', type: 'button', disabled: !activ,
       onclick: () => {
         gazda.replaceChildren();
         if (ultimul) {
+          stocare.noteaza('lectie-gata', { l: cheie });
           salveaza({ gata: true, pas: pasi.length - 1 });
           arataFinal(true);
         } else {
+          stocare.noteaza('pas', { l: cheie, pas: i + 1 });
           salveaza({ pas: i + 1 });
           const c = cardPas(i + 1);
           lista.append(c);
@@ -131,7 +149,7 @@ export async function vedereEtapa(cheie) {
       },
     }, ultimul ? 'Am terminat lecția' : 'Mai departe');
     gazda.append(b);
-    if (!activ) gazda.append(h('p', { class: 'mic' }, 'Răspunde întâi la întrebare.'));
+    for (const m of lipsa) gazda.append(h('p', { class: 'mic' }, m));
   }
 
   function arataFinal(acum) {
@@ -154,11 +172,22 @@ export async function vedereEtapa(cheie) {
       ul.append(h('li', { class: `ex ${d.deschis ? '' : 'ex-inchis'} ${date.rezolvata(p.id) ? 'ex-gata' : ''}` },
         d.deschis
           ? h('a', { href: `#/problema/${p.id}` }, h('span', { class: 'ex-titlu' }, p.titlu), p.fisiere ? h('span', { class: 'insigna' }, 'fișiere') : null,
+            p.id === etapa.control ? h('span', { class: 'insigna' }, 'control') : null,
             h('span', { class: 'ex-scor' }, scor == null ? 'nou' : `${scor}/100`))
           : h('span', { class: 'ex-blocat' }, h('span', { class: 'ex-titlu' }, p.titlu), h('span', { class: 'ex-scor', 'aria-label': 'închis' }, 'închis'))));
     }
+    const ctrl = etapa.probleme.find((p) => p.id === etapa.control);
+    const extra = [];
+    if (date.etapaTrecuta(etapa)) {
+      extra.push(caseta('bine', `Ai rezolvat problema de control, deci etapa e trecută. Exercițiile pe care le-ai sărit rămân deschise, dacă vrei să le faci.`));
+    } else if (ctrl && date.saltDisponibil(etapa)) {
+      extra.push(caseta('bine', 'Ai rezolvat trei exerciții la rând din prima sau a doua încercare. Poți sări la problema de control: dacă o rezolvi cu 100, treci direct la etapa următoare. ',
+        h('a', { href: `#/problema/${ctrl.id}` }, `Sari la „${ctrl.titlu}” →`)));
+    }
     exercitii.replaceChildren(h('h2', { id: 'titlu-ex' }, 'Exercițiile etapei'),
-      h('p', { class: 'mic' }, `Fiecare exercițiu se deschide după ce îl rezolvi pe cel de dinainte cu ${date.PRAG_DEBLOCARE} de puncte.`), ul);
+      h('p', { class: 'mic' }, `Fiecare exercițiu se deschide după ce îl rezolvi pe cel de dinainte cu ${date.PRAG_DEBLOCARE} de puncte.`
+        + (ctrl ? ` Ultimul, „${ctrl.titlu}”, e problema de control: cine rezolvă trei exerciții la rând din prima sau a doua încercare poate sări direct la ea.` : '')),
+      ...extra, ul);
   }
 
   const idx = etape.indexOf(etapa);
@@ -172,6 +201,7 @@ export async function vedereEtapa(cheie) {
       idx > 0 ? h('a', { href: `#/etapa/${etape[idx - 1].key}` }, `← ${etape[idx - 1].titlu}`) : h('span'),
       idx < etape.length - 1 ? h('a', { href: `#/etapa/${etape[idx + 1].key}` }, `${etape[idx + 1].titlu} →`) : h('span')));
 
+  if (!st.gata && !st.inceput) { stocare.noteaza('pas', { l: cheie, pas: st.pas || 0 }); salveaza({ inceput: Date.now() }); }
   const pana = st.gata ? pasi.length - 1 : Math.min(st.pas || 0, pasi.length - 1);
   for (let i = 0; i <= pana; i++) lista.append(cardPas(i));
   if (st.gata) arataFinal(false);

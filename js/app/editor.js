@@ -53,7 +53,16 @@ export function creeazaEditor(gazda, opt = {}) {
     schimbat();
   }
 
-  ta.addEventListener('input', () => { if (marcat) { marcat = 0; } schimbat(); });
+  ta.addEventListener('input', () => {
+    // Tastatura telefonului pune apostrofuri „tipografice” (‘ ’); Pascal vrea apostroful drept.
+    if (/[‘’]/.test(ta.value)) {
+      const a = ta.selectionStart, b = ta.selectionEnd;
+      ta.value = ta.value.replace(/[‘’]/g, "'");
+      ta.setSelectionRange(a, b);
+    }
+    if (marcat) { marcat = 0; }
+    schimbat();
+  });
   ta.addEventListener('scroll', () => { gutter.scrollTop = ta.scrollTop; });
   ta.addEventListener('keydown', (e) => {
     if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) {

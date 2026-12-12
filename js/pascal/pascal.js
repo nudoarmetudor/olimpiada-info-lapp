@@ -100,6 +100,9 @@ function lex(src) {
     if ([':=', '<>', '<=', '>=', '..', '+=', '-=', '*=', '/='].includes(two)) { toks.push({ t: two, line: L, col: C }); adv(2); continue; }
     if ('+-*/=<>()[],;:.^@'.includes(c)) { toks.push({ t: c, line: L, col: C }); adv(1); continue; }
     if (c === '"') throw new PErr(L, C, 'În Pascal șirurile se scriu între apostrofuri: \'text\', nu între ghilimele.');
+    if ('‘’‚‛′'.includes(c)) throw new PErr(L, C, `Apostroful trebuie să fie cel drept ('). „${c}” e un apostrof „tipografic”, pus de obicei de tastatura telefonului: folosește butonul ' de sub editor.`);
+    if ('“”„«»'.includes(c)) throw new PErr(L, C, `În Pascal textele se scriu între apostrofuri drepte: 'text'. „${c}” nu e voie.`);
+    if (/\p{L}/u.test(c)) throw new PErr(L, C, `Litera „${c}” nu e voie în cod. Numele (program, variabile) se scriu doar cu litere fără diacritice, cifre și „_”. Diacriticele pot sta doar în texte, între apostrofuri.`);
     throw new PErr(L, C, `Caracter neașteptat: „${c}”.`);
   }
   toks.push({ t: 'eof', line, col });
@@ -255,7 +258,9 @@ class Parser {
       if (this.cur.t === 'else') throw this.err('Nu se pune „;” înainte de „else”... sau aici lipsește un „;”. Verifică instrucțiunea if de dinainte.');
       throw new PErr(prev.line, prev.col + (prev.raw ? prev.raw.length : 1), `Lipsește „;” după „${this.show(prev)}” (s-a găsit „${this.show(this.cur)}”).`);
     }
-    throw this.err(`Se aștepta ${what || '„' + t + '”'}, dar s-a găsit „${this.show(this.cur)}”.`);
+    const virgula = (t === ')' || t === ']') && ['id', 'str', 'int', 'real'].includes(this.cur.t)
+      ? ` Poate lipsește o virgulă înainte de „${this.show(this.cur)}”?` : '';
+    throw this.err(`Se aștepta ${what || '„' + t + '”'}, dar s-a găsit „${this.show(this.cur)}”.${virgula}`);
   }
   ident() {
     if (this.cur.t !== 'id') throw this.err(`Se aștepta un nume (identificator), dar s-a găsit „${this.show(this.cur)}”.`);
@@ -534,6 +539,7 @@ class Parser {
         return { k: 'callstmt', call: target, tok };
       }
       default:
+        if (['var', 'const', 'type'].includes(tok.t)) throw this.err(`Declarațiile cu „${tok.t}” se scriu înainte de „begin”, nu între „begin” și „end”.`);
         throw this.err(`Instrucțiune neașteptată: „${this.show(tok)}”.`);
     }
   }
@@ -1824,7 +1830,7 @@ class Compiler {
     const items = args.slice(start).map((a) => {
       if (a.k === 'fmt') throw new PErr(a.tok.line, a.tok.col, 'La citire nu se folosește formatul „:”.');
       let lv;
-      try { lv = this.lvalue(a, ctx); } catch (e) { if (e instanceof PErr) throw new PErr(a.tok.line, a.tok.col, 'read/readln cer variabile, nu expresii.'); throw e; }
+      try { lv = this.lvalue(a, ctx); } catch (e) { if (e instanceof PErr && !/necunoscut|nedeclarat|nu e declarat/i.test(e.message)) throw new PErr(a.tok.line, a.tok.col, 'read/readln cer variabile, nu expresii.'); throw e; }
       const t = baseOf(lv.t);
       const st = lv.set;
       if (t.k === 'int') { const w = wrapperFor(t); return (fr, file) => st(fr, w(fr.S.readInt(file))); }

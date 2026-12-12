@@ -169,6 +169,9 @@ def construieste_problema(p):
         public["restrictii"] = ""
     public["teste"] = [{"in": t, "h": sha_hex(o)} for t, o in zip(teste, iesiri)]
     public["solutie_cifrata"] = cifreaza(p, cheie_din(iesiri), vechi)
+    if p.get("arbore"):
+        public["arbore"] = p["arbore"]
+        public["depinde"] = p.get("depinde") or []
     if p["etapa"] == "arhiva" or pid.startswith("a-"):
         for camp in CAMPURI_ARHIVA:
             if p.get(camp) is not None:
@@ -233,11 +236,47 @@ def main():
                 arhiva[p["id"]] = p
     arhiva = sorted(arhiva.values(), key=lambda p: p["id"])
 
-    ids = [p["id"] for p in sprint] + [p["id"] for p in arhiva]
+    # Arborii „Drum pe pași”: probleme mai mici care duc la o țintă (din sprint sau din arhivă)
+    baza = {p["id"]: p for p in sprint + arhiva}
+    arbori, noduri = {}, []
+    for f in sorted(glob.glob(os.path.join(a.privat, "arbori", "*.json"))):
+        with open(f, encoding="utf-8") as fh:
+            A = json.load(fh)
+        t = A.get("tinta")
+        if t not in baza:
+            print(f"  atenție: arborele {os.path.basename(f)} are ținta necunoscută {t}; îl sar")
+            continue
+        din_arbore = [n["id"] for n in A["noduri"]]
+        lista = []
+        for n in A["noduri"]:
+            if not n["id"].startswith(f"t-{t}-"):
+                eroare(f"{f}: id de nod nepotrivit {n['id']}")
+            for d in n.get("depinde") or []:
+                if d not in din_arbore or din_arbore.index(d) >= din_arbore.index(n["id"]):
+                    eroare(f"{f}: {n['id']} depinde de {d}, care nu e un nod de dinaintea lui")
+            n = {**n, "etapa": "arbore", "arbore": t}
+            noduri.append(n)
+            lista.append({"id": n["id"], "titlu": n["titlu"], "depinde": n.get("depinde") or [],
+                          "fisiere": bool(n.get("fisiere"))})
+        arbori[t] = lista
+
+    # Legăturile arhivă → lecții și exerciții din sprint (câmpul de_ce rămâne privat)
+    legaturi = {}
+    cale_leg = os.path.join(a.privat, "legaturi.json")
+    if os.path.exists(cale_leg):
+        with open(cale_leg, encoding="utf-8") as fh:
+            for pid, L in json.load(fh).items():
+                if pid not in baza:
+                    continue
+                lec = [k for k in L.get("lectii", []) if k in lectii]
+                ex = [e for e in L.get("exercitii", []) if e in baza and not e.startswith("a-")]
+                legaturi[pid] = {"lectii": lec, "exercitii": ex}
+
+    ids = [p["id"] for p in sprint] + [p["id"] for p in arhiva] + [n["id"] for n in noduri]
     if len(ids) != len(set(ids)):
         eroare("id-uri duplicate")
 
-    toate = sprint + arhiva
+    toate = sprint + arhiva + noduri
     if a.doar:
         dorite = set(a.doar.split(","))
         toate = [p for p in toate if p["id"] in dorite]
@@ -252,6 +291,8 @@ def main():
         L = lectii[cheie]
         probleme = sorted((p for p in sprint if p["etapa"] == cheie), key=lambda p: p["id"])
         etape.append({"key": cheie, "nr": L["nr"], "titlu": L["titlu"], "scop": L.get("scop", ""),
+                      # problema de control (pentru salt): ultima, cea mai grea din etapă
+                      "control": probleme[-1]["id"] if len(probleme) >= 4 else None,
                       "probleme": [{"id": p["id"], "titlu": p["titlu"],
                                     "fisiere": bool(p.get("fisiere"))} for p in probleme]})
         scrie_json(os.path.join(DATE, "lectii", cheie + ".json"), L)
@@ -270,6 +311,8 @@ def main():
     for g in grupe:
         del g["_k"]
     scrie_json(os.path.join(DATE, "arhiva.json"), grupe)
+    scrie_json(os.path.join(DATE, "arbori.json"), arbori)
+    scrie_json(os.path.join(DATE, "legaturi.json"), legaturi)
 
     # Fișierele de probleme care nu mai există în surse
     cunoscute = set(ids)
@@ -278,7 +321,8 @@ def main():
             os.remove(f)
             print("  șters", f)
 
-    print(f"Gata: {len(sprint)} probleme în sprint, {len(arhiva)} în arhivă, {len(etape)} etape.")
+    print(f"Gata: {len(sprint)} probleme în sprint, {len(arhiva)} în arhivă, {len(etape)} etape, "
+          f"{len(arbori)} arbori cu {len(noduri)} noduri, {len(legaturi)} legături.")
 
 
 if __name__ == "__main__":
