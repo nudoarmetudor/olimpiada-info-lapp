@@ -323,3 +323,11 @@ pre .gol { color: var(--text-slab); font-style: italic; }
 .stat-text { font-size: 0.88rem; color: var(--text-slab); }
 
 .despre .text h3 { font-size: 1.25rem; margin-top: 28px; }
+
+/* Simularea de olimpiadă */
+.bara-simulare { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 8px 0; background: var(--fundal, inherit); }
+.ceas { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.1rem; }
+.ceas-putin { color: var(--eroare, #b3261e); }
+.file { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+.fila { border: 1px solid var(--linie); background: var(--suprafata); color: var(--text); border-radius: 10px; padding: 10px 12px; min-height: 44px; font: inherit; cursor: pointer; }
+.fila-activa { border-color: var(--accent); color: var(--accent); font-weight: 700; }

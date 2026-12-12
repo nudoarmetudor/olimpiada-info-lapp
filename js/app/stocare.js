@@ -5,7 +5,7 @@ export const CHEIE = 'pascal-pas-cu-pas';
 export const VERSIUNE = 1;
 
 function gol() {
-  return { versiune: VERSIUNE, lectii: {}, probleme: {}, ciorna: { cod: '', intrare: '', anterior: null, sarcina: '' } };
+  return { versiune: VERSIUNE, lectii: {}, probleme: {}, simulari: {}, ciorna: { cod: '', intrare: '', anterior: null, sarcina: '' } };
 }
 
 let stare = null;
@@ -29,6 +29,7 @@ function migreaza(d) {
     versiune: VERSIUNE,
     lectii: d.lectii && typeof d.lectii === 'object' ? d.lectii : g.lectii,
     probleme: d.probleme && typeof d.probleme === 'object' ? d.probleme : g.probleme,
+    simulari: d.simulari && typeof d.simulari === 'object' ? d.simulari : g.simulari,
     ciorna: { ...g.ciorna, ...(d.ciorna || {}) },
   };
 }
@@ -67,6 +68,17 @@ export function problema(id) {
 export function seteazaProblema(id, date, imediat = true) {
   const s = incarca();
   s.probleme[id] = { ...problema(id), ...date };
+  salveaza(imediat);
+}
+
+export function simulare(id) {
+  const s = incarca();
+  return s.simulari[id] || { start: null, cod: {}, trimis: {}, rezultate: [] };
+}
+
+export function seteazaSimulare(id, date, imediat = true) {
+  const s = incarca();
+  s.simulari[id] = { ...simulare(id), ...date };
   salveaza(imediat);
 }
 
