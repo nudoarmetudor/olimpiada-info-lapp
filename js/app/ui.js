@@ -40,7 +40,8 @@ export function textEroareRulare(r) {
   if (!r || r.status === 'ok') return null;
   const unde = r.error?.line ? ` (rândul ${r.error.line})` : '';
   if (r.status === 'timp') return `Timp depășit${unde}. Programul a făcut prea mulți pași: poate un ciclu care nu se mai termină?`;
-  return `Eroare la rulare${unde}: ${r.error?.message || 'programul s-a oprit.'}`;
+  const mesaj = (r.error?.message || 'programul s-a oprit.').replace(/^Eroare la rulare:\s*/, '');
+  return `Eroare la rulare${unde}: ${mesaj}`;
 }
 
 export function caseta(tip, ...continut) {

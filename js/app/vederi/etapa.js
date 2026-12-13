@@ -195,6 +195,7 @@ export async function vedereEtapa(cheie) {
     h('nav', { class: 'firimituri', 'aria-label': 'Unde ești' }, h('a', { href: '#/' }, 'Acasă'), ' / ', `Etapa ${etapa.nr}`),
     h('h1', {}, `${etapa.nr}. ${L.titlu}`),
     h('p', { class: 'scop' }, L.scop),
+    h('p', { class: 'mic' }, h('a', { href: `#/dictionar/${cheie}` }, 'Noțiunile etapei, pe scurt, în dicționar →')),
     st.gata ? h('p', {}, h('a', { href: '#titlu-ex', onclick: (e) => { e.preventDefault(); exercitii.scrollIntoView({ behavior: 'smooth' }); } }, 'Sari la exerciții')) : null,
     lista, final, exercitii,
     h('nav', { class: 'vecini', 'aria-label': 'Etapele vecine' },

@@ -10,6 +10,7 @@ import { vedereProgres } from './vederi/progres.js';
 import { vedereDespre } from './vederi/despre.js';
 import { vedereSimulari, vedereSimulare } from './vederi/simulare.js';
 import { vedereAnaliza } from './vederi/analiza.js';
+import { vedereDictionar } from './vederi/dictionar.js';
 import { seteazaContext } from './activitate.js';
 
 const TITLU = 'Pascal pas cu pas';
@@ -25,6 +26,7 @@ const rute = [
   [/^\/simulare$/, () => vedereSimulari()],
   [/^\/simulare\/([\w-]+)$/, (m) => vedereSimulare(m[1])],
   [/^\/analiza$/, () => vedereAnaliza()],
+  [/^\/dictionar(?:\/([\w-]+))?$/, (m) => vedereDictionar(m[1])],
 ];
 
 const main = document.getElementById('continut');
