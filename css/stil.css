@@ -342,3 +342,20 @@ pre .gol { color: var(--text-slab); font-style: italic; }
 .drum-parcurs { padding-left: 1.2rem; }
 .drum-parcurs li { margin: .25rem 0; }
 .incercat { color: var(--bine); }
+
+/* Dicționar */
+.cautare-dictionar { width: 100%; font: inherit; padding: .7rem .9rem; border: 2px solid var(--linie); border-radius: var(--raza); background: var(--suprafata); color: var(--text); margin: .5rem 0 1rem; }
+.cautare-dictionar:focus { outline: none; border-color: var(--accent); }
+.cuprins-dictionar { background: var(--suprafata); border: 1px solid var(--linie); border-radius: var(--raza); padding: .8rem 1rem; margin-bottom: 1.5rem; }
+.cuprins-dictionar h2 { margin-top: 0; font-size: 1.1rem; }
+.cuprins-lista { columns: 2 14rem; margin: .3rem 0; padding-left: 1.4rem; }
+.cuprins-lista li { margin: .15rem 0; break-inside: avoid; }
+.tema-dictionar { margin: 2rem 0; scroll-margin-top: 7.5rem; }
+.tema-dictionar > h2 { border-bottom: 2px solid var(--accent); padding-bottom: .3rem; }
+.notiune { background: var(--suprafata); border: 1px solid var(--linie); border-radius: var(--raza); padding: .8rem 1rem; margin: .8rem 0; }
+.notiune h3 { margin: 0 0 .4rem; font-family: var(--mono); font-size: 1.05rem; color: var(--accent); }
+.notiune pre.cod { margin: .5rem 0; }
+.exemplu-dictionar summary { cursor: pointer; font-weight: 600; margin: .4rem 0; }
+.capcane { margin-top: .5rem; }
+.capcane ul { margin: .2rem 0; padding-left: 1.2rem; }
+.capcane li { margin: .2rem 0; }

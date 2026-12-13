@@ -36,6 +36,7 @@ const TEXT = `
 6. **Arhiva** are probleme reale de la olimpiadă. Le poți deschide oricând.
 7. **Drum pe pași.** Dacă te blochezi la o problemă, apar câteva probleme mai mici care duc la ea. La problemele de olimpiadă vezi și lecțiile și exercițiile din parcurs care exersează ideile de acolo.
 8. **Saltul.** Dacă rezolvi trei exerciții la rând din prima sau a doua încercare, poți sări la problema de control a etapei. Cu ea rezolvată, treci la etapa următoare.
+9. **Dicționarul** are toate noțiunile din lecții, pe scurt, cu căutare. E bun pentru recapitulare; exercițiile le rezolvi tot singur.
 7. Tot ce faci se salvează **doar în acest browser**. Nimic nu se trimite pe internet. Ca să treci de pe telefon pe calculator, folosește **Progres → Salvează progresul în fișier**.
 
 Interpretorul de Pascal din browser seamănă cu Free Pascal (de exemplu, \`integer\` are 16 biți), dar nu e identic. Dacă ceva merge aici și nu merge în \`fp\` (sau invers), are dreptate \`fp\`.

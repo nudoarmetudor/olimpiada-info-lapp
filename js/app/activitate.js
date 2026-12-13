@@ -26,6 +26,7 @@ export function seteazaContext(cale) {
   else if ((m = /^\/etapa\/([\w-]+)$/.exec(cale))) context = `l:${m[1]}`;
   else if ((m = /^\/simulare\/([\w-]+)$/.exec(cale))) context = `sim:${m[1]}`;
   else if (cale === '/ciorna') context = 'ciorna';
+  else if (cale.startsWith('/dictionar')) context = 'dictionar';
   else if (cale === '/analiza') context = null;
   else context = 'altele';
   ultimaAtingere = Date.now();

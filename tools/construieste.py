@@ -320,6 +320,24 @@ def main():
         del g["_k"]
     scrie_json(os.path.join(DATE, "arhiva.json"), grupe)
     scrie_json(os.path.join(DATE, "arbori.json"), arbori)
+
+    # Dicționarul: câte o temă pe fișier în dictionar/, ordonate după nr
+    teme = []
+    for f in sorted(glob.glob(os.path.join(a.privat, "dictionar", "*.json"))):
+        with open(f, encoding="utf-8") as fh:
+            T = json.load(fh)
+        if T.get("cheie") != os.path.splitext(os.path.basename(f))[0]:
+            eroare(f"{f}: cheia nu se potrivește cu numele fișierului")
+        T["lectie"] = T["cheie"] in lectii
+        teme.append(T)
+    teme.sort(key=lambda T: T["nr"])
+    vazute = set()
+    for T in teme:
+        for n in T["notiuni"]:
+            if n["id"] in vazute:
+                eroare(f"dicționar: id dublat {n['id']}")
+            vazute.add(n["id"])
+    scrie_json(os.path.join(DATE, "dictionar.json"), teme)
     scrie_json(os.path.join(DATE, "legaturi.json"), legaturi)
 
     # Fișierele de probleme care nu mai există în surse

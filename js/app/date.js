@@ -21,6 +21,7 @@ export const etape = () => json('date/etape.json');
 export const arhiva = () => json('date/arhiva.json');
 export const arbori = () => json('date/arbori.json').catch(() => ({}));
 export const legaturi = () => json('date/legaturi.json').catch(() => ({}));
+export const dictionar = () => json('date/dictionar.json');
 export function lectie(cheie) {
   if (!ID_VALID.test(cheie)) return Promise.reject(new Error('Etapă necunoscută.'));
   return json(`date/lectii/${cheie}.json`);

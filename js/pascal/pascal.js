@@ -1133,6 +1133,8 @@ class Compiler {
       }
       if (s.kind === 'routine') {
         if (!s.isFunc) throw new PErr(tok.line, tok.col, `„${tok.raw}” este o procedură și nu întoarce o valoare.`);
+        // ca în fpc: în corpul ei, numele funcției fără paranteze e variabila rezultat
+        if (!n.args) for (let sc = ctx.scope; sc; sc = sc.parent) if (sc.owner === s) { const lv = this.lvalue(n, ctx); return { t: lv.t, f: lv.get, lv }; }
         return this.call(s, n.args || [], ctx, tok);
       }
       if (s.kind === 'type') {
