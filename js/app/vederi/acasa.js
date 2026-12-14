@@ -37,7 +37,7 @@ export async function vedereAcasa() {
     h('h2', {}, 'Drumul'),
     drum,
     h('nav', { class: 'carduri', 'aria-label': 'Alte pagini' },
-      h('a', { class: 'card', href: '#/simulare' }, h('strong', {}, 'Simulare de olimpiadă'), h('span', {}, '3 probleme, 4 ore, punctajul la final, ca la etapa raională')),
+      h('a', { class: 'card', href: '#/simulare' }, h('strong', {}, 'Simulare de olimpiadă'), h('span', {}, '3 probleme, 4 ore, punctajul după fiecare trimitere, ca pe serverul olimpiadei')),
       h('a', { class: 'card', href: '#/arhiva' }, h('strong', {}, 'Arhivă'), h('span', {}, 'Probleme date la olimpiadă în anii trecuți')),
       h('a', { class: 'card', href: '#/ciorna' }, h('strong', {}, 'Ciornă'), h('span', {}, 'Un loc liber unde încerci orice program')),
       h('a', { class: 'card', href: '#/progres' }, h('strong', {}, 'Progres'), h('span', {}, 'Ce ai făcut și cum îl muți pe alt dispozitiv')),
