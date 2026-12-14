@@ -383,3 +383,15 @@ main:has(> .dictionar) { max-width: 1240px; }
   .buton-cuprins { position: fixed; left: 12px; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 15; }
 }
 @media (prefers-reduced-motion: reduce) { .nav-dictionar { transition: none; } }
+
+/* Simulare: expedierea ca pe serverul ORI */
+.expediere { border-top: 2px solid var(--linie); margin-top: 1.5rem; padding-top: .5rem; }
+.expediere .eticheta { display: block; margin-top: .6rem; }
+.nume-fisier { font: inherit; font-family: var(--mono); padding: .55rem .7rem; border: 2px solid var(--linie); border-radius: 10px; background: var(--suprafata); color: var(--text); min-width: 12rem; flex: 1 1 12rem; }
+.nume-fisier:focus, .intrare-proprie:focus { outline: none; border-color: var(--accent); }
+.intrare-proprie { width: 100%; font-family: var(--mono); font-size: .95rem; padding: .5rem .7rem; border: 2px solid var(--linie); border-radius: 10px; background: var(--suprafata); color: var(--text); margin: .4rem 0; }
+.intrarea-mea summary { cursor: pointer; font-weight: 600; margin: .6rem 0; }
+.expedieri td:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.expedieri { font-size: .9rem; }
+.expedieri code { white-space: nowrap; overflow-wrap: normal; }
