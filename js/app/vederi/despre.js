@@ -9,6 +9,7 @@ const TEXT = `
 - E **o singură probă, la calculator**, de **240 de minute** (4 ore), cu 3 probleme.
 - Primești de obicei **3 probleme**. Clasele 7, 8 și 9 au același set.
 - Scrii fiecare program în Pascal, cu **Free Pascal**, și predai fișierul \`.pas\`.
+- Predai pe serverul **https://ori.usm.md/**, cu numele și parola primite de la juriu. Fișierul are numele cerut în enunț, cu litere mici (de exemplu \`cifre.pas\`). După fiecare trimitere vezi punctajul, iar numărul de trimiteri e limitat. Detaliile sunt în dicționar, la [La olimpiadă](#/dictionar/olimpiada).
 - Programul e **verificat automat pe teste**: pentru fiecare test la care afișează exact ce trebuie, primești puncte. Nu contează cât de frumos arată codul, contează ce afișează.
 - În **2022 și 2023**, programele citeau din fișiere și scriau în fișiere, de forma \`NUME.IN\` și \`NUME.OUT\` (de exemplu \`cifre.in\` și \`cifre.out\`). În **2026**, citeau de la tastatură și scriau pe ecran. Cadrul de referință ANCE din 2026 spune: tastatură și ecran, fără fișiere, dacă enunțul nu cere altfel. Trebuie să le știi pe amândouă: etapa „Fișiere” de aici te pregătește pentru cazul în care enunțul le cere.
 - Testele din 2022, 2023 și 2026 par să fie **aceleași în toată țara**: le-am găsit publicate fără numele vreunui raion, iar regulamentul spune că testele raionale se fac la nivel național. E o deducție, nu o confirmare oficială. Întreabă-ți profesorul.

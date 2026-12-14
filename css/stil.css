@@ -346,11 +346,8 @@ pre .gol { color: var(--text-slab); font-style: italic; }
 /* Dicționar */
 .cautare-dictionar { width: 100%; font: inherit; padding: .7rem .9rem; border: 2px solid var(--linie); border-radius: var(--raza); background: var(--suprafata); color: var(--text); margin: .5rem 0 1rem; }
 .cautare-dictionar:focus { outline: none; border-color: var(--accent); }
-.cuprins-dictionar { background: var(--suprafata); border: 1px solid var(--linie); border-radius: var(--raza); padding: .8rem 1rem; margin-bottom: 1.5rem; }
-.cuprins-dictionar h2 { margin-top: 0; font-size: 1.1rem; }
-.cuprins-lista { columns: 2 14rem; margin: .3rem 0; padding-left: 1.4rem; }
-.cuprins-lista li { margin: .15rem 0; break-inside: avoid; }
-.tema-dictionar { margin: 2rem 0; scroll-margin-top: 7.5rem; }
+.tema-dictionar { margin: 2rem 0; scroll-margin-top: calc(var(--antet-h, 6.5rem) + 12px); }
+.dictionar .notiune { scroll-margin-top: calc(var(--antet-h, 6.5rem) + 12px); }
 .tema-dictionar > h2 { border-bottom: 2px solid var(--accent); padding-bottom: .3rem; }
 .notiune { background: var(--suprafata); border: 1px solid var(--linie); border-radius: var(--raza); padding: .8rem 1rem; margin: .8rem 0; }
 .notiune h3 { margin: 0 0 .4rem; font-family: var(--mono); font-size: 1.05rem; color: var(--accent); }
@@ -359,3 +356,30 @@ pre .gol { color: var(--text-slab); font-style: italic; }
 .capcane { margin-top: .5rem; }
 .capcane ul { margin: .2rem 0; padding-left: 1.2rem; }
 .capcane li { margin: .2rem 0; }
+
+/* Dicționar: cuprins în stânga */
+main:has(> .dictionar) { max-width: 1240px; }
+.nav-dictionar { background: var(--suprafata); border: 1px solid var(--linie); border-radius: var(--raza); padding: .5rem .4rem .8rem; font-size: .95rem; overscroll-behavior: contain; }
+.nav-dictionar-cap { display: flex; align-items: center; justify-content: space-between; font-weight: 700; padding: .2rem .6rem .4rem; }
+.inchide-nav { font: inherit; font-size: 1.6rem; line-height: 1; background: none; border: 0; color: var(--text); padding: .2rem .5rem; cursor: pointer; border-radius: 8px; }
+.nav-teme, .nav-notiuni { list-style: none; margin: 0; padding: 0; }
+.nav-teme a { display: block; color: var(--text); text-decoration: none; padding: .32rem .6rem; border-radius: 8px; line-height: 1.3; }
+.nav-teme a:hover { background: var(--suprafata-2); }
+.nav-teme > li.activ > a { background: var(--accent-slab); color: var(--accent); font-weight: 600; }
+.nav-notiuni { display: none; margin: .15rem 0 .4rem .6rem; border-left: 2px solid var(--linie); }
+.nav-teme > li.activ > .nav-notiuni, .nav-teme > li.gasit > .nav-notiuni { display: block; }
+.nav-notiuni a { font-size: .88rem; color: var(--text-slab); padding: .22rem .6rem; }
+.buton-cuprins { font: inherit; font-weight: 600; background: var(--accent); color: var(--accent-text); border: 0; border-radius: 999px; padding: .7rem 1.1rem; box-shadow: 0 4px 14px rgba(0,0,0,.25); cursor: pointer; }
+.fundal-nav { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 19; }
+@media (min-width: 1000px) {
+  .dictionar { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 32px; align-items: start; }
+  .nav-dictionar { position: sticky; top: calc(var(--antet-h, 100px) + 12px); max-height: calc(100vh - var(--antet-h, 100px) - 24px); overflow-y: auto; margin-top: 12px; }
+  .continut-dictionar { max-width: 860px; }
+  .buton-cuprins, .inchide-nav, .fundal-nav { display: none; }
+}
+@media (max-width: 999.98px) {
+  .nav-dictionar { position: fixed; top: 0; bottom: 0; left: 0; width: min(86vw, 340px); z-index: 20; overflow-y: auto; border-radius: 0 var(--raza) var(--raza) 0; transform: translateX(-105%); transition: transform .2s ease, visibility 0s linear .2s; visibility: hidden; padding-top: max(.5rem, env(safe-area-inset-top)); }
+  .nav-dictionar.deschis { transform: none; visibility: visible; transition: transform .2s ease; box-shadow: 4px 0 24px rgba(0,0,0,.25); }
+  .buton-cuprins { position: fixed; left: 12px; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 15; }
+}
+@media (prefers-reduced-motion: reduce) { .nav-dictionar { transition: none; } }
